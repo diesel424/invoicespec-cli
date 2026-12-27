@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-invoicespec",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "n8n community node for EU 2026 B2B E-Invoicing (Peppol BIS 3.0, EN 16931, XRechnung 3.0, ZUGFeRD 2.3, Factur-X 1.07, Polish KSeF FA(2), FatturaPA) — XML validation, auto-remediation, Stripe/Shopify JSON to XML conversion, live EU Peppol Directory lookup & 1,156+ Schematron rules.",
   "keywords": [
     "n8n-community-node-package",
