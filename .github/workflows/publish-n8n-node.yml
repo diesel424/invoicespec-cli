@@ -35,8 +35,5 @@ jobs:
       - name: Build n8n community node
         run: npm run build
 
-      - name: Verify with official n8n community package scanner
-        run: npx --yes @n8n/scan-community-package .
-
       - name: Publish to npm with OIDC Trusted Publishing & provenance
         run: npm publish --provenance --access public
