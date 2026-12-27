@@ -1,0 +1,42 @@
+name: Publish n8n-nodes-invoicespec (with npm Provenance)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'n8n-v*'
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/n8n-nodes-invoicespec
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Ensure npm supports OIDC Trusted Publishing
+        run: npm install -g npm@latest
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build n8n community node
+        run: npm run build
+
+      - name: Verify with official n8n community package scanner
+        run: npx --yes @n8n/scan-community-package .
+
+      - name: Publish to npm with OIDC Trusted Publishing & provenance
+        run: npm publish --provenance --access public
