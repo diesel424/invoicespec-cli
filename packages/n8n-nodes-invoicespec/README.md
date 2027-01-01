@@ -29,6 +29,49 @@ npm install n8n-nodes-invoicespec
 ### Retry-Safe Idempotency
 Every paid operation automatically attaches an `operation_id` bound to your n8n execution and item index (or a custom idempotency key), ensuring retries after network timeouts never double-charge your balance.
 
+## Usage Example: Validate & Auto-Fix XML
+
+This worked example validates a Peppol BIS Billing 3.0 XML invoice with a missing `CustomizationID` and returns both the validation report and the auto-remediated XML (`remediatedXml`).
+
+### 1. Node Parameters
+- **Credential to connect with:** `InvoiceSpec API` (your `isk_live_*` API key)
+- **Operation:** `Validate & Auto-Fix XML`
+- **Compliance Standard:** `Peppol BIS Billing 3.0 (UBL 2.1)` (`peppol-bis-3`)
+- **Invoice XML:**
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
+         xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"
+         xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2">
+  <cbc:ID>INV-2026-0042</cbc:ID>
+  <cbc:IssueDate>2026-12-15</cbc:IssueDate>
+  <cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>
+  <cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>
+  <cac:LegalMonetaryTotal>
+    <cbc:LineExtensionAmount currencyID="EUR">100.00</cbc:LineExtensionAmount>
+    <cbc:TaxExclusiveAmount currencyID="EUR">100.00</cbc:TaxExclusiveAmount>
+    <cbc:TaxInclusiveAmount currencyID="EUR">119.00</cbc:TaxInclusiveAmount>
+    <cbc:PayableAmount currencyID="EUR">119.00</cbc:PayableAmount>
+  </cac:LegalMonetaryTotal>
+</Invoice>
+```
+
+### 2. Sample Output (Abbreviated)
+```json
+{
+  "ok": true,
+  "standard": "peppol-bis-3",
+  "is_valid": true,
+  "fatal_count": 0,
+  "warning_count": 0,
+  "fixed_rules": ["PEPPOL-EN16931-R004", "BR-01"],
+  "remediatedXml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Invoice xmlns=\"urn:oasis:names:specification:ubl:schema:xsd:Invoice-2\" ...>\n  <cbc:CustomizationID>urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0</cbc:CustomizationID>\n  <cbc:ProfileID>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</cbc:ProfileID>\n  <cbc:ID>INV-2026-0042</cbc:ID>\n  ...\n</Invoice>",
+  "remaining_credits": 49
+}
+```
+
+You can pass `{{ $json.remediatedXml }}` directly into n8n's **Convert to File** node (`application/xml`) to email or archive the compliant e-invoice, or attach the **InvoiceSpec** node to an **AI Agent** as a tool (`usableAsTool: true`).
+
 ## Credentials
 
 1. Visit [https://invoicespec.dev](https://invoicespec.dev) to get your `isk_live_*` API key — one-time credit packs start at **€5 / 10 credits** (`Quick Fix`), **€15 / 50 credits** (`Starter`), **€39 / 200 credits** (`Professional`), or monthly subscriptions from **€29/mo** (`Developer`, 300 ops/mo).
